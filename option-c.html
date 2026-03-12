@@ -1,0 +1,774 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Option C — Orange / Cabinet Grotesk / Carnet de vol moderne</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700&family=Martian+Mono:wght@400;500;600;700&display=swap');
+
+  * { margin:0; padding:0; box-sizing:border-box; }
+
+  :root {
+    --bg: #0b0b0f;
+    --surface: #141419;
+    --surface-2: #1c1c24;
+    --surface-3: #24242e;
+    --border: #2e2e3a;
+    --text: #ededf0;
+    --text-dim: #6e6e80;
+    --accent: #ff6b35;
+    --accent-dim: rgba(255,107,53,0.10);
+    --accent-border: rgba(255,107,53,0.3);
+    --go: #34d399;
+    --nogo: #f87171;
+    --mel: #fbbf24;
+    --maint: #c084fc;
+    --info: #60a5fa;
+  }
+
+  body {
+    font-family: 'Sora', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    height: 100vh;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* === NAV === */
+  .nav {
+    height: 50px;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    padding: 0 20px;
+    flex-shrink: 0;
+  }
+
+  .nav-logo {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--accent);
+    letter-spacing: -0.3px;
+    margin-right: 32px;
+  }
+
+  .nav-links {
+    display: flex;
+    height: 100%;
+    gap: 0;
+  }
+
+  .nav-link {
+    padding: 0 16px;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text-dim);
+    display: flex;
+    align-items: center;
+    cursor: pointer;
+    transition: color 0.15s;
+    position: relative;
+  }
+
+  .nav-link:hover { color: var(--text); }
+
+  .nav-link.active {
+    color: var(--text);
+    font-weight: 600;
+  }
+
+  .nav-link.active::after {
+    content: '';
+    position: absolute;
+    bottom: -1px;
+    left: 12px;
+    right: 12px;
+    height: 2px;
+    background: var(--accent);
+    border-radius: 2px 2px 0 0;
+  }
+
+  .nav-right {
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .nav-clock {
+    font-family: 'Martian Mono', monospace;
+    font-size: 11px;
+    color: var(--text-dim);
+    letter-spacing: 0.5px;
+  }
+
+  .nav-online {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--go);
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .online-dot {
+    width: 6px; height: 6px;
+    background: var(--go);
+    border-radius: 50%;
+    animation: blink 2s infinite;
+  }
+
+  @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.25} }
+
+  .nav-avatar {
+    width: 28px; height: 28px;
+    background: var(--accent-dim);
+    border: 1.5px solid var(--accent-border);
+    border-radius: 50%;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--accent);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* === PAGE === */
+  .page {
+    flex: 1;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    overflow: hidden;
+  }
+
+  .page-top {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+  }
+
+  .page-title {
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: -0.5px;
+  }
+
+  .page-subtitle {
+    font-size: 13px;
+    color: var(--text-dim);
+    margin-top: 2px;
+  }
+
+  .btn-group { display: flex; gap: 8px; }
+
+  .btn {
+    font-family: 'Sora', sans-serif;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 8px 16px;
+    border-radius: 6px;
+    border: none;
+    cursor: pointer;
+    transition: all 0.12s;
+  }
+
+  .btn-fill {
+    background: var(--accent);
+    color: #fff;
+  }
+
+  .btn-fill:hover { filter: brightness(1.1); }
+
+  .btn-line {
+    background: transparent;
+    color: var(--text-dim);
+    border: 1px solid var(--border);
+  }
+
+  .btn-line:hover { border-color: var(--text-dim); }
+
+  /* === DOSSIER LAYOUT (notebook feel) === */
+  .dossier {
+    flex: 1;
+    display: grid;
+    grid-template-columns: 380px 1fr 320px;
+    gap: 12px;
+    overflow: hidden;
+  }
+
+  .section {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .section-head {
+    padding: 12px 16px;
+    background: var(--surface-2);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-shrink: 0;
+  }
+
+  .section-label {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1.2px;
+    color: var(--text-dim);
+  }
+
+  .section-badge {
+    font-family: 'Martian Mono', monospace;
+    font-size: 10px;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 4px;
+    background: var(--accent-dim);
+    color: var(--accent);
+    letter-spacing: 0.3px;
+  }
+
+  .section-body {
+    padding: 14px 16px;
+    overflow-y: auto;
+    flex: 1;
+  }
+
+  /* === LOG NAV STYLE (notebook rows) === */
+  .log-table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+
+  .log-table th {
+    font-family: 'Martian Mono', monospace;
+    font-size: 9px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--text-dim);
+    text-align: left;
+    padding: 6px 8px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .log-table td {
+    font-size: 13px;
+    padding: 10px 8px;
+    border-bottom: 1px solid rgba(46,46,58,0.5);
+    vertical-align: middle;
+  }
+
+  .log-table tr:hover td { background: var(--surface-2); }
+
+  .log-wpt {
+    font-family: 'Martian Mono', monospace;
+    font-weight: 600;
+    font-size: 12px;
+    color: var(--accent);
+  }
+
+  .log-data {
+    font-family: 'Martian Mono', monospace;
+    font-size: 12px;
+    color: var(--text);
+  }
+
+  .log-dim {
+    font-family: 'Martian Mono', monospace;
+    font-size: 12px;
+    color: var(--text-dim);
+  }
+
+  .log-fuel-ok { color: var(--go); }
+  .log-fuel-warn { color: var(--mel); }
+
+  /* === WEATHER COMPACT === */
+  .wx-compact {
+    margin-bottom: 12px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .wx-compact:last-child { border: none; margin: 0; padding: 0; }
+
+  .wx-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 8px;
+  }
+
+  .wx-id {
+    font-family: 'Martian Mono', monospace;
+    font-size: 12px;
+    font-weight: 600;
+  }
+
+  .wx-cat-badge {
+    font-family: 'Martian Mono', monospace;
+    font-size: 9px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 3px;
+    letter-spacing: 0.8px;
+  }
+
+  .wx-vfr { background: rgba(52,211,153,0.12); color: var(--go); }
+  .wx-mvfr { background: rgba(96,165,250,0.12); color: var(--info); }
+  .wx-ifr { background: rgba(248,113,113,0.12); color: var(--nogo); }
+
+  .wx-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 6px;
+  }
+
+  .wx-val {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    padding: 2px 0;
+  }
+
+  .wx-val-key { color: var(--text-dim); }
+  .wx-val-data {
+    font-family: 'Martian Mono', monospace;
+    font-weight: 500;
+    font-size: 11px;
+  }
+
+  /* === FLEET STRIP === */
+  .fleet-strip {
+    display: flex;
+    align-items: center;
+    padding: 10px 12px;
+    background: var(--surface-2);
+    border-radius: 6px;
+    margin-bottom: 6px;
+    gap: 10px;
+  }
+
+  .fleet-led {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  .fleet-led.go { background: var(--go); box-shadow: 0 0 6px rgba(52,211,153,0.4); }
+  .fleet-led.nogo { background: var(--nogo); box-shadow: 0 0 6px rgba(248,113,113,0.4); }
+  .fleet-led.mel { background: var(--mel); box-shadow: 0 0 6px rgba(251,191,36,0.4); }
+
+  .fleet-reg {
+    font-family: 'Martian Mono', monospace;
+    font-size: 12px;
+    font-weight: 600;
+    min-width: 70px;
+  }
+
+  .fleet-actype {
+    font-size: 12px;
+    color: var(--text-dim);
+    flex: 1;
+  }
+
+  .fleet-status-text {
+    font-size: 10px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+  }
+
+  .fleet-status-text.go { color: var(--go); }
+  .fleet-status-text.nogo { color: var(--nogo); }
+  .fleet-status-text.mel { color: var(--mel); }
+
+  /* === PERF SUMMARY === */
+  .perf-block {
+    margin-top: 14px;
+    padding-top: 14px;
+    border-top: 1px solid var(--border);
+  }
+
+  .perf-title {
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--text-dim);
+    margin-bottom: 8px;
+  }
+
+  .perf-line {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 5px 0;
+    font-size: 12px;
+  }
+
+  .perf-line-label { color: var(--text-dim); }
+
+  .perf-line-val {
+    font-family: 'Martian Mono', monospace;
+    font-weight: 600;
+    font-size: 12px;
+  }
+
+  .val-ok { color: var(--go); }
+  .val-warn { color: var(--mel); }
+
+  .demo-banner {
+    position: fixed; bottom: 0; left: 0; right: 0;
+    background: var(--accent);
+    color: #fff;
+    text-align: center;
+    padding: 8px;
+    font-weight: 700;
+    font-size: 13px;
+    letter-spacing: 1px;
+    z-index: 100;
+  }
+</style>
+</head>
+<body>
+
+  <!-- NAV -->
+  <div class="nav">
+    <div class="nav-logo">AeroKiosk EFB</div>
+    <div class="nav-links">
+      <div class="nav-link">Tableau de bord</div>
+      <div class="nav-link active">Dossier de vol</div>
+      <div class="nav-link">Performances</div>
+      <div class="nav-link">Mass & Balance</div>
+      <div class="nav-link">Carte</div>
+      <div class="nav-link">Carnet de vol</div>
+    </div>
+    <div class="nav-right">
+      <div class="nav-online"><span class="online-dot"></span> Online</div>
+      <div class="nav-clock">14:32 UTC</div>
+      <div class="nav-avatar">AC</div>
+    </div>
+  </div>
+
+  <!-- PAGE -->
+  <div class="page">
+    <div class="page-top">
+      <div>
+        <div class="page-title">Dossier de vol — LFPG → LFPO</div>
+        <div class="page-subtitle">F-HPLA · P2002-JF · Nav VFR double commande · J. Dupont / Instr. A. Chaïbi</div>
+      </div>
+      <div class="btn-group">
+        <button class="btn btn-line">Export PDF</button>
+        <button class="btn btn-fill">Valider & Sync iPad</button>
+      </div>
+    </div>
+
+    <div class="dossier">
+      <!-- COL 1: Log de nav -->
+      <div class="section">
+        <div class="section-head">
+          <span class="section-label">Log de navigation</span>
+          <span class="section-badge">5 WPT</span>
+        </div>
+        <div class="section-body">
+          <table class="log-table">
+            <thead>
+              <tr>
+                <th>WPT</th>
+                <th>Route</th>
+                <th>Dist</th>
+                <th>Tps</th>
+                <th>ETO</th>
+                <th>Fuel</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="log-wpt">LFPG</td>
+                <td class="log-dim">—</td>
+                <td class="log-dim">—</td>
+                <td class="log-dim">—</td>
+                <td class="log-data">09:30Z</td>
+                <td class="log-data log-fuel-ok">85 L</td>
+              </tr>
+              <tr>
+                <td class="log-wpt">DVRAN</td>
+                <td class="log-data">195°</td>
+                <td class="log-data">18 NM</td>
+                <td class="log-data">12 min</td>
+                <td class="log-data">09:42Z</td>
+                <td class="log-data log-fuel-ok">79 L</td>
+              </tr>
+              <tr>
+                <td class="log-wpt">MLN</td>
+                <td class="log-data">210°</td>
+                <td class="log-data">14 NM</td>
+                <td class="log-data">9 min</td>
+                <td class="log-data">09:51Z</td>
+                <td class="log-data log-fuel-ok">74 L</td>
+              </tr>
+              <tr>
+                <td class="log-wpt">VELIB</td>
+                <td class="log-data">185°</td>
+                <td class="log-data">11 NM</td>
+                <td class="log-data">7 min</td>
+                <td class="log-data">09:58Z</td>
+                <td class="log-data log-fuel-ok">70 L</td>
+              </tr>
+              <tr>
+                <td class="log-wpt">LFPO</td>
+                <td class="log-data">190°</td>
+                <td class="log-data">8 NM</td>
+                <td class="log-data">5 min</td>
+                <td class="log-data">10:03Z</td>
+                <td class="log-data log-fuel-warn">67 L</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <div class="perf-block">
+            <div class="perf-title">Résumé carburant</div>
+            <div class="perf-line">
+              <span class="perf-line-label">Trip fuel</span>
+              <span class="perf-line-val">18 L</span>
+            </div>
+            <div class="perf-line">
+              <span class="perf-line-label">Réserve finale (45min)</span>
+              <span class="perf-line-val">22 L</span>
+            </div>
+            <div class="perf-line">
+              <span class="perf-line-label">Déroutement LFPN</span>
+              <span class="perf-line-val">12 L</span>
+            </div>
+            <div class="perf-line">
+              <span class="perf-line-label">Min fuel légal</span>
+              <span class="perf-line-val val-warn">52 L</span>
+            </div>
+            <div class="perf-line">
+              <span class="perf-line-label">Fuel embarqué</span>
+              <span class="perf-line-val val-ok">85 L ✓</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- COL 2: Météo + NOTAM -->
+      <div class="section">
+        <div class="section-head">
+          <span class="section-label">Météo & NOTAM</span>
+          <span class="section-badge">3 STATIONS</span>
+        </div>
+        <div class="section-body">
+
+          <div class="wx-compact">
+            <div class="wx-head">
+              <span class="wx-id">LFPG — Paris CDG</span>
+              <span class="wx-cat-badge wx-vfr">VFR</span>
+            </div>
+            <div class="wx-grid">
+              <div class="wx-val">
+                <span class="wx-val-key">Vent</span>
+                <span class="wx-val-data">270° / 12kt</span>
+              </div>
+              <div class="wx-val">
+                <span class="wx-val-key">Visibilité</span>
+                <span class="wx-val-data">+10km</span>
+              </div>
+              <div class="wx-val">
+                <span class="wx-val-key">Plafond</span>
+                <span class="wx-val-data">4000ft FEW</span>
+              </div>
+              <div class="wx-val">
+                <span class="wx-val-key">Temp / Dewp</span>
+                <span class="wx-val-data">18°C / 09°C</span>
+              </div>
+              <div class="wx-val">
+                <span class="wx-val-key">QNH</span>
+                <span class="wx-val-data">1019 hPa</span>
+              </div>
+              <div class="wx-val">
+                <span class="wx-val-key">Cat.</span>
+                <span class="wx-val-data" style="color:var(--go);">VFR</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="wx-compact">
+            <div class="wx-head">
+              <span class="wx-id">LFPO — Paris Orly</span>
+              <span class="wx-cat-badge wx-mvfr">MVFR</span>
+            </div>
+            <div class="wx-grid">
+              <div class="wx-val">
+                <span class="wx-val-key">Vent</span>
+                <span class="wx-val-data">250° / 15G22kt</span>
+              </div>
+              <div class="wx-val">
+                <span class="wx-val-key">Visibilité</span>
+                <span class="wx-val-data">5000m</span>
+              </div>
+              <div class="wx-val">
+                <span class="wx-val-key">Plafond</span>
+                <span class="wx-val-data">1200ft BKN</span>
+              </div>
+              <div class="wx-val">
+                <span class="wx-val-key">Temp / Dewp</span>
+                <span class="wx-val-data">14°C / 12°C</span>
+              </div>
+              <div class="wx-val">
+                <span class="wx-val-key">QNH</span>
+                <span class="wx-val-data">1018 hPa</span>
+              </div>
+              <div class="wx-val">
+                <span class="wx-val-key">Phénomène</span>
+                <span class="wx-val-data" style="color:var(--info);">-RA</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="wx-compact">
+            <div class="wx-head">
+              <span class="wx-id">LFPN — Toussus</span>
+              <span class="wx-cat-badge wx-vfr">VFR</span>
+            </div>
+            <div class="wx-grid">
+              <div class="wx-val">
+                <span class="wx-val-key">Vent</span>
+                <span class="wx-val-data">260° / 10kt</span>
+              </div>
+              <div class="wx-val">
+                <span class="wx-val-key">Visibilité</span>
+                <span class="wx-val-data">+10km</span>
+              </div>
+              <div class="wx-val">
+                <span class="wx-val-key">Plafond</span>
+                <span class="wx-val-data">3500ft SCT</span>
+              </div>
+              <div class="wx-val">
+                <span class="wx-val-key">Temp / Dewp</span>
+                <span class="wx-val-data">17°C / 10°C</span>
+              </div>
+            </div>
+          </div>
+
+          <div style="margin-top:14px;padding-top:14px;border-top:1px solid var(--border);">
+            <div class="perf-title">NOTAM actifs</div>
+            <div class="fleet-strip" style="border-left:3px solid var(--mel);background:var(--surface-2);">
+              <div style="flex:1;">
+                <div style="font-size:12px;font-weight:600;color:var(--mel);margin-bottom:3px;">LFPO — RWY 08/26</div>
+                <div style="font-size:11px;color:var(--text-dim);line-height:1.4;">Piste 08/26 fermée travaux 10-15 MAR. RWY 02/20 en service.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- COL 3: Flotte + Perfs -->
+      <div class="section">
+        <div class="section-head">
+          <span class="section-label">Avion & Perfs</span>
+          <span class="section-badge">F-HPLA</span>
+        </div>
+        <div class="section-body">
+
+          <div class="fleet-strip">
+            <div class="fleet-led go"></div>
+            <div class="fleet-reg">F-HPLA</div>
+            <div class="fleet-actype">P2002-JF</div>
+            <div class="fleet-status-text go">GO</div>
+          </div>
+
+          <div class="perf-block" style="border:none;padding-top:0;margin-top:10px;">
+            <div class="perf-title">Performances déco — RWY 27</div>
+            <div class="perf-line">
+              <span class="perf-line-label">TODR (15ft)</span>
+              <span class="perf-line-val val-ok">387 m</span>
+            </div>
+            <div class="perf-line">
+              <span class="perf-line-label">TODA disponible</span>
+              <span class="perf-line-val">2700 m</span>
+            </div>
+            <div class="perf-line">
+              <span class="perf-line-label">Marge</span>
+              <span class="perf-line-val val-ok">+2313 m ✓</span>
+            </div>
+          </div>
+
+          <div class="perf-block">
+            <div class="perf-title">Mass & Balance</div>
+            <div class="perf-line">
+              <span class="perf-line-label">Masse au décollage</span>
+              <span class="perf-line-val">572 kg</span>
+            </div>
+            <div class="perf-line">
+              <span class="perf-line-label">Masse max (MTOW)</span>
+              <span class="perf-line-val">600 kg</span>
+            </div>
+            <div class="perf-line">
+              <span class="perf-line-label">Marge masse</span>
+              <span class="perf-line-val val-ok">+28 kg ✓</span>
+            </div>
+            <div class="perf-line">
+              <span class="perf-line-label">CG</span>
+              <span class="perf-line-val val-ok">424 mm — enveloppe ✓</span>
+            </div>
+          </div>
+
+          <div class="perf-block">
+            <div class="perf-title">Performances atterro — LFPO RWY 02</div>
+            <div class="perf-line">
+              <span class="perf-line-label">LDR (15ft)</span>
+              <span class="perf-line-val val-ok">312 m</span>
+            </div>
+            <div class="perf-line">
+              <span class="perf-line-label">LDA disponible</span>
+              <span class="perf-line-val">2400 m</span>
+            </div>
+            <div class="perf-line">
+              <span class="perf-line-label">Marge</span>
+              <span class="perf-line-val val-ok">+2088 m ✓</span>
+            </div>
+          </div>
+
+          <div class="perf-block">
+            <div class="perf-title">Vitesses de référence</div>
+            <div class="perf-line">
+              <span class="perf-line-label">Vr</span>
+              <span class="perf-line-val">56 kt</span>
+            </div>
+            <div class="perf-line">
+              <span class="perf-line-label">Vy (meilleure montée)</span>
+              <span class="perf-line-val">76 kt</span>
+            </div>
+            <div class="perf-line">
+              <span class="perf-line-label">Vapp</span>
+              <span class="perf-line-val">65 kt</span>
+            </div>
+            <div class="perf-line">
+              <span class="perf-line-label">Vs0 (config atterro)</span>
+              <span class="perf-line-val">48 kt</span>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="demo-banner">OPTION C — Accent orange · Sora + Martian Mono · Style dossier de vol moderne</div>
+
+</body>
+</html>

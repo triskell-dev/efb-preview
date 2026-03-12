@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Option B — Émeraude / Satoshi / iPad-first clean</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Source+Code+Pro:wght@400;500;600&display=swap');
+
+  * { margin:0; padding:0; box-sizing:border-box; }
+
+  :root {
+    --bg: #0c0f12;
+    --surface: #151a1f;
+    --surface-2: #1c2228;
+    --surface-hover: #222930;
+    --border: #2a3038;
+    --text: #e4e8ec;
+    --text-dim: #6b7580;
+    --accent: #10b981;
+    --accent-dim: rgba(16,185,129,0.10);
+    --accent-border: rgba(16,185,129,0.25);
+    --go: #22c55e;
+    --nogo: #ef4444;
+    --mel: #eab308;
+    --maint: #a855f7;
+    --info: #38bdf8;
+  }
+
+  body {
+    font-family: 'DM Sans', -apple-system, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    height: 100vh;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* === HEADER === */
+  .header {
+    height: 56px;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    padding: 0 24px;
+    flex-shrink: 0;
+  }
+
+  .header-brand {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--text);
+    letter-spacing: 0.5px;
+  }
+
+  .header-brand span { color: var(--accent); }
+
+  .header-nav {
+    margin-left: 40px;
+    display: flex;
+    gap: 4px;
+    height: 100%;
+  }
+
+  .nav-pill {
+    padding: 0 18px;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text-dim);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+    transition: all 0.15s;
+    position: relative;
+  }
+
+  .nav-pill:hover { color: var(--text); }
+
+  .nav-pill.active {
+    color: var(--accent);
+  }
+
+  .nav-pill.active::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 18px;
+    right: 18px;
+    height: 2px;
+    background: var(--accent);
+    border-radius: 1px 1px 0 0;
+  }
+
+  .header-right {
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+    gap: 20px;
+  }
+
+  .sync-badge {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    color: var(--accent);
+    font-weight: 500;
+  }
+
+  .sync-dot {
+    width: 7px; height: 7px;
+    background: var(--accent);
+    border-radius: 50%;
+    animation: pulse 2.5s infinite;
+  }
+
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.3} }
+
+  .utc {
+    font-family: 'Source Code Pro', monospace;
+    font-size: 13px;
+    color: var(--text-dim);
+    letter-spacing: 0.5px;
+  }
+
+  .user-btn {
+    width: 32px; height: 32px;
+    background: var(--accent-dim);
+    border: 1px solid var(--accent-border);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--accent);
+  }
+
+  /* === CONTENT === */
+  .content {
+    flex: 1;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: auto 1fr;
+    gap: 16px;
+    padding: 20px 24px;
+    overflow: hidden;
+  }
+
+  .page-header {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .page-title {
+    font-size: 20px;
+    font-weight: 700;
+  }
+
+  .btn-row { display: flex; gap: 8px; }
+
+  .btn {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    padding: 8px 18px;
+    border-radius: 8px;
+    border: none;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+
+  .btn-primary {
+    background: var(--accent);
+    color: #fff;
+  }
+
+  .btn-primary:hover { opacity: 0.88; }
+
+  .btn-outline {
+    background: transparent;
+    color: var(--text-dim);
+    border: 1px solid var(--border);
+  }
+
+  .btn-outline:hover { border-color: var(--text-dim); }
+
+  /* === CARDS === */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+    overflow-y: auto;
+  }
+
+  .card-title {
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--text-dim);
+    margin-bottom: 16px;
+  }
+
+  /* === FLIGHT LIST (clean) === */
+  .flight-item {
+    display: flex;
+    align-items: center;
+    padding: 12px 14px;
+    background: var(--surface-2);
+    border-radius: 8px;
+    margin-bottom: 8px;
+    gap: 14px;
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+
+  .flight-item:hover { background: var(--surface-hover); }
+
+  .flight-indicator {
+    width: 4px;
+    height: 36px;
+    border-radius: 2px;
+    flex-shrink: 0;
+  }
+
+  .flight-indicator.active { background: var(--accent); }
+  .flight-indicator.prep { background: var(--info); }
+  .flight-indicator.done { background: var(--border); }
+
+  .flight-info { flex: 1; }
+
+  .flight-route {
+    font-size: 14px;
+    font-weight: 600;
+    margin-bottom: 2px;
+  }
+
+  .flight-meta {
+    font-size: 12px;
+    color: var(--text-dim);
+    display: flex;
+    gap: 12px;
+  }
+
+  .flight-time {
+    font-family: 'Source Code Pro', monospace;
+    font-size: 13px;
+    color: var(--text-dim);
+    font-weight: 500;
+  }
+
+  .flight-tag {
+    font-size: 11px;
+    font-weight: 600;
+    padding: 4px 10px;
+    border-radius: 6px;
+    letter-spacing: 0.3px;
+  }
+
+  .flight-tag.active { background: var(--accent-dim); color: var(--accent); }
+  .flight-tag.prep { background: rgba(56,189,248,0.1); color: var(--info); }
+  .flight-tag.done { background: rgba(107,117,128,0.1); color: var(--text-dim); }
+
+  /* === WEATHER TILES === */
+  .wx-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .wx-tile {
+    background: var(--surface-2);
+    border-radius: 10px;
+    padding: 14px 16px;
+  }
+
+  .wx-tile-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+  }
+
+  .wx-icao {
+    font-family: 'Source Code Pro', monospace;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text);
+  }
+
+  .wx-icao span { color: var(--text-dim); font-weight: 400; margin-left: 8px; }
+
+  .wx-flight-cat {
+    font-size: 10px;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 4px;
+    letter-spacing: 0.8px;
+  }
+
+  .cat-vfr { background: rgba(34,197,94,0.12); color: var(--go); }
+  .cat-mvfr { background: rgba(56,189,248,0.12); color: var(--info); }
+  .cat-ifr { background: rgba(239,68,68,0.12); color: var(--nogo); }
+
+  .wx-data {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+  }
+
+  .wx-datum {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+
+  .wx-datum-label {
+    font-size: 10px;
+    color: var(--text-dim);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .wx-datum-value {
+    font-family: 'Source Code Pro', monospace;
+    font-size: 15px;
+    font-weight: 600;
+  }
+
+  .wx-raw-line {
+    font-family: 'Source Code Pro', monospace;
+    font-size: 10px;
+    color: var(--text-dim);
+    margin-top: 10px;
+    padding-top: 8px;
+    border-top: 1px solid var(--border);
+    line-height: 1.5;
+    word-break: break-all;
+  }
+
+  /* === FLEET MINI === */
+  .fleet-row {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-top: 12px;
+  }
+
+  .fleet-chip {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--surface-2);
+    padding: 6px 12px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 600;
+  }
+
+  .fleet-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+  }
+
+  .fleet-dot.go { background: var(--go); }
+  .fleet-dot.nogo { background: var(--nogo); }
+  .fleet-dot.mel { background: var(--mel); }
+
+  /* === STATS BAR === */
+  .stats-bar {
+    grid-column: 1 / -1;
+    display: none; /* hidden in this demo, showing card layout instead */
+  }
+
+  .demo-banner {
+    position: fixed; bottom: 0; left: 0; right: 0;
+    background: var(--accent);
+    color: #fff;
+    text-align: center;
+    padding: 8px;
+    font-weight: 700;
+    font-size: 13px;
+    letter-spacing: 1px;
+    z-index: 100;
+  }
+</style>
+</head>
+<body>
+
+  <!-- HEADER -->
+  <div class="header">
+    <div class="header-brand">Aero<span>Kiosk</span> EFB</div>
+    <nav class="header-nav">
+      <div class="nav-pill active">Vols</div>
+      <div class="nav-pill">Performances</div>
+      <div class="nav-pill">Mass & Balance</div>
+      <div class="nav-pill">Carte</div>
+      <div class="nav-pill">Flotte</div>
+    </nav>
+    <div class="header-right">
+      <div class="sync-badge"><span class="sync-dot"></span> Sync OK</div>
+      <div class="utc">14:32 UTC</div>
+      <div class="user-btn">AC</div>
+    </div>
+  </div>
+
+  <!-- CONTENT -->
+  <div class="content">
+    <div class="page-header">
+      <div>
+        <div class="page-title">Vols du jour</div>
+        <div class="fleet-row">
+          <div class="fleet-chip"><span class="fleet-dot go"></span> F-HPLA · P2002</div>
+          <div class="fleet-chip"><span class="fleet-dot go"></span> F-HPLB · DA40</div>
+          <div class="fleet-chip"><span class="fleet-dot mel"></span> F-HPLC · DA42</div>
+          <div class="fleet-chip"><span class="fleet-dot nogo"></span> F-HPLD · P2002</div>
+          <div class="fleet-chip"><span class="fleet-dot go"></span> F-HPLE · DA40</div>
+        </div>
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-outline">Exporter PDF</button>
+        <button class="btn btn-primary">+ Nouveau vol</button>
+      </div>
+    </div>
+
+    <!-- Flights -->
+    <div class="card">
+      <div class="card-title">Vols</div>
+
+      <div class="flight-item">
+        <div class="flight-indicator active"></div>
+        <div class="flight-info">
+          <div class="flight-route">LFPG → LFPO → LFPG</div>
+          <div class="flight-meta">
+            <span>F-HPLA · P2002-JF</span>
+            <span>Nav VFR · J. Dupont</span>
+          </div>
+        </div>
+        <div class="flight-time">09:30Z</div>
+        <div class="flight-tag active">En vol</div>
+      </div>
+
+      <div class="flight-item">
+        <div class="flight-indicator prep"></div>
+        <div class="flight-info">
+          <div class="flight-route">LFPG → LFOB → LFPG</div>
+          <div class="flight-meta">
+            <span>F-HPLB · DA40</span>
+            <span>Solo nav · M. Martin</span>
+          </div>
+        </div>
+        <div class="flight-time">11:00Z</div>
+        <div class="flight-tag prep">En prépa</div>
+      </div>
+
+      <div class="flight-item">
+        <div class="flight-indicator prep"></div>
+        <div class="flight-info">
+          <div class="flight-route">LFPG → LFRB</div>
+          <div class="flight-meta">
+            <span>F-HPLE · DA40</span>
+            <span>Nav DC · A. Bernard</span>
+          </div>
+        </div>
+        <div class="flight-time">14:00Z</div>
+        <div class="flight-tag prep">En prépa</div>
+      </div>
+
+      <div class="flight-item">
+        <div class="flight-indicator done"></div>
+        <div class="flight-info">
+          <div class="flight-route">LFPG → LFPN → LFPG</div>
+          <div class="flight-meta">
+            <span>F-HPLC · DA42</span>
+            <span>MEP DC · P. Leroy</span>
+          </div>
+        </div>
+        <div class="flight-time">07:15Z</div>
+        <div class="flight-tag done">Terminé</div>
+      </div>
+
+      <div class="flight-item">
+        <div class="flight-indicator done"></div>
+        <div class="flight-info">
+          <div class="flight-route">LFPG — Local</div>
+          <div class="flight-meta">
+            <span>F-HPLD · P2002-JF</span>
+            <span>TDP solo · S. Petit</span>
+          </div>
+        </div>
+        <div class="flight-time">08:00Z</div>
+        <div class="flight-tag done">Terminé</div>
+      </div>
+    </div>
+
+    <!-- Weather -->
+    <div class="card">
+      <div class="card-title">Météo route</div>
+      <div class="wx-grid">
+
+        <div class="wx-tile">
+          <div class="wx-tile-header">
+            <div class="wx-icao">LFPG <span>Paris CDG</span></div>
+            <div class="wx-flight-cat cat-vfr">VFR</div>
+          </div>
+          <div class="wx-data">
+            <div class="wx-datum">
+              <span class="wx-datum-label">Vent</span>
+              <span class="wx-datum-value">270°/12kt</span>
+            </div>
+            <div class="wx-datum">
+              <span class="wx-datum-label">Visi</span>
+              <span class="wx-datum-value">+10km</span>
+            </div>
+            <div class="wx-datum">
+              <span class="wx-datum-label">Plafond</span>
+              <span class="wx-datum-value">4000ft</span>
+            </div>
+            <div class="wx-datum">
+              <span class="wx-datum-label">Temp</span>
+              <span class="wx-datum-value">18°C</span>
+            </div>
+          </div>
+          <div class="wx-raw-line">METAR LFPG 121430Z 27012KT 9999 FEW040 SCT080 18/09 Q1019</div>
+        </div>
+
+        <div class="wx-tile">
+          <div class="wx-tile-header">
+            <div class="wx-icao">LFPO <span>Paris Orly</span></div>
+            <div class="wx-flight-cat cat-mvfr">MVFR</div>
+          </div>
+          <div class="wx-data">
+            <div class="wx-datum">
+              <span class="wx-datum-label">Vent</span>
+              <span class="wx-datum-value">250°/15G22</span>
+            </div>
+            <div class="wx-datum">
+              <span class="wx-datum-label">Visi</span>
+              <span class="wx-datum-value">5000m</span>
+            </div>
+            <div class="wx-datum">
+              <span class="wx-datum-label">Plafond</span>
+              <span class="wx-datum-value">1200ft</span>
+            </div>
+            <div class="wx-datum">
+              <span class="wx-datum-label">Temp</span>
+              <span class="wx-datum-value">14°C</span>
+            </div>
+          </div>
+          <div class="wx-raw-line">METAR LFPO 121430Z 25015G22KT 5000 -RA BKN012 OVC025 14/12 Q1018</div>
+        </div>
+
+        <div class="wx-tile">
+          <div class="wx-tile-header">
+            <div class="wx-icao">LFOB <span>Beauvais</span></div>
+            <div class="wx-flight-cat cat-vfr">VFR</div>
+          </div>
+          <div class="wx-data">
+            <div class="wx-datum">
+              <span class="wx-datum-label">Vent</span>
+              <span class="wx-datum-value">280°/08kt</span>
+            </div>
+            <div class="wx-datum">
+              <span class="wx-datum-label">Visi</span>
+              <span class="wx-datum-value">+10km</span>
+            </div>
+            <div class="wx-datum">
+              <span class="wx-datum-label">Plafond</span>
+              <span class="wx-datum-value">5000ft</span>
+            </div>
+            <div class="wx-datum">
+              <span class="wx-datum-label">Temp</span>
+              <span class="wx-datum-value">16°C</span>
+            </div>
+          </div>
+          <div class="wx-raw-line">METAR LFOB 121430Z 28008KT 9999 FEW050 16/08 Q1020</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="demo-banner">OPTION B — Accent émeraude · DM Sans + Source Code Pro · Layout iPad-first clean</div>
+
+</body>
+</html>
